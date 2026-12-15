@@ -44,5 +44,6 @@ Cada retrospectiva describe el comportamiento observado en el código y señala 
 
 ## Entrega del Sprint 3
 
+- [CDN para la portada de acceso](./cdn-portada.md).
 - [Despliegue en Railway y evidencia para la defensa](./despliegue-sprint-3.md).
 - [Obras y cuentas de demostración de valorizaciones](./demo-valorizacion.md).

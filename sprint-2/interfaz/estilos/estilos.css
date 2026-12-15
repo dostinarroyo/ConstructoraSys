@@ -72,7 +72,13 @@ main { width: min(100%, 86rem); min-width: 0; margin: 0 auto; padding: clamp(1re
   background: #064e3b;
 }
 .portada-banner::before, .portada-banner::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
-.portada-banner::before { z-index: -2; background: url("/obra-acceso.webp") center 62% / cover; transform: scaleX(-1); }
+.portada-banner::before {
+  z-index: -2;
+  background-image: url("https://constructorasys-cdn.pages.dev/obra-acceso.webp"), url("/obra-acceso.webp");
+  background-position: center 62%;
+  background-size: cover;
+  transform: scaleX(-1);
+}
 .portada-banner::after {
   z-index: -1;
   background: linear-gradient(116deg, transparent 91%, #d4f76bd9 91% 95%, #064e3bdb 95%),
