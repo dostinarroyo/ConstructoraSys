@@ -1324,6 +1324,30 @@ paths:
         "400": {description: Paginación o filtros inválidos.}
         "403": {description: Categoría restringida para el rol.}
         "404": {description: Categoría inexistente.}
+  /api/reportes/centro/proyectos/explicacion:
+    parameters:
+      - $ref: '#/components/parameters/ReporteObra'
+      - $ref: '#/components/parameters/ReporteDesde'
+      - $ref: '#/components/parameters/ReporteHasta'
+      - $ref: '#/components/parameters/ReporteEstado'
+      - $ref: '#/components/parameters/ReporteCategoria'
+      - $ref: '#/components/parameters/ReporteResponsable'
+    post:
+      summary: Explicar con IA los indicadores filtrados de Proyectos y avance
+      security: [{sesion: [], csrf: []}]
+      responses:
+        "200":
+          description: Explicación del reporte.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [explicacion]
+                properties:
+                  explicacion: {type: string}
+        "400": {description: Filtros inválidos o reporte vacío.}
+        "403": {description: Categoría restringida para el rol.}
+        "503": {description: La explicación con IA no está disponible.}
   /api/reportes/centro/{tipoReporte}/exportaciones/{formato}:
     parameters:
       - $ref: '#/components/parameters/TipoReporte'

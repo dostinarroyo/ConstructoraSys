@@ -34,6 +34,7 @@ Cada retrospectiva describe el comportamiento observado en el código y señala 
 - [Maquinaria y equipos](./maquinaria.md).
 - [Presupuestos y gastos](./presupuestos-gastos.md).
 - [Reportes y panel](./reportes-panel.md).
+- [Explicación del reporte de avance con IA](./explicacion-reporte.md).
 - [Menú de módulos](./menu-modulos.md).
 
 - [Permisos de valorización](./permisos-valorizacion.md). Solo Finanzas gestiona el flujo de valorización.

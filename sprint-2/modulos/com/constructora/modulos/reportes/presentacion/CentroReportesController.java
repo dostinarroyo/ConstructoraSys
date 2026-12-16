@@ -1,6 +1,7 @@
 package com.constructora.modulos.reportes.presentacion;
 
 import com.constructora.modulos.reportes.aplicacion.ConsultarCentroReportes;
+import com.constructora.modulos.reportes.aplicacion.ExplicarIndicadores;
 import com.constructora.modulos.usuariosyroles.dominio.Cuenta.Rol;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Locale;
+import java.util.ArrayList;
 import java.util.Map;
 import static com.constructora.modulos.reportes.dominio.CentroReportes.*;
 import static org.springframework.http.HttpStatus.*;
@@ -17,8 +19,31 @@ import static org.springframework.http.HttpStatus.*;
 @RequestMapping("/api/reportes/centro")
 class CentroReportesController {
     private final ConsultarCentroReportes centro;
+    private final ExplicarIndicadores explicacion;
 
-    CentroReportesController(ConsultarCentroReportes centro) { this.centro=centro; }
+    CentroReportesController(ConsultarCentroReportes centro, ExplicarIndicadores explicacion) {
+        this.centro=centro;
+        this.explicacion=explicacion;
+    }
+
+    @PostMapping("/proyectos/explicacion")
+    ResponseEntity<Map<String,String>> explicar(@ModelAttribute Filtros filtros, Authentication usuario) {
+        var reporte = consultar("proyectos", filtros, 1, 8, usuario);
+        if (reporte.total() == 0)
+            return ResponseEntity.badRequest().body(Map.of("mensaje", "El reporte no tiene datos para explicar."));
+        var indicadores = new ArrayList<>(reporte.indicadores());
+        if (filtros.obra() != null) {
+            reporte.graficos().stream()
+                    .filter(grafico -> grafico.titulo().equals("Avance físico por obra (%)"))
+                    .flatMap(grafico -> grafico.puntos().stream())
+                    .findFirst()
+                    .ifPresent(punto -> indicadores.add(new Indicador("Avance físico (%)", punto.valor().toPlainString())));
+        }
+        return explicacion.explicar(indicadores)
+                .map(texto -> ResponseEntity.ok(Map.of("explicacion", texto)))
+                .orElseGet(() -> ResponseEntity.status(SERVICE_UNAVAILABLE)
+                        .body(Map.of("mensaje", "La explicación con IA no está disponible en este momento.")));
+    }
 
     @GetMapping
     Catalogo catalogo(Authentication usuario) { return centro.catalogo(rol(usuario)); }

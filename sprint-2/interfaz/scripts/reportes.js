@@ -25,6 +25,24 @@ let datosCentroReporte;
 let solicitudCentroReporte=0;
 let graficosCentroReporte=[];
 
+nodoReporte('explicar-reporte').addEventListener('click', async () => {
+  const turno = solicitudCentroReporte;
+  const boton = nodoReporte('explicar-reporte');
+  const salida = nodoReporte('explicacion-reporte');
+  boton.disabled = true;
+  salida.hidden = false;
+  salida.textContent = 'Generando explicación…';
+  const consulta = new URLSearchParams(filtrosAplicadosReporte);
+  try {
+    const resultado = await datosApi(apiCentroReporte + '/proyectos/explicacion?' + consulta, 'POST', {});
+    if (turno === solicitudCentroReporte) salida.textContent = resultado.explicacion;
+  } catch (error) {
+    if (turno === solicitudCentroReporte) salida.textContent = error.message;
+  } finally {
+    if (turno === solicitudCentroReporte) boton.disabled = false;
+  }
+});
+
 function estadoLegibleReporte(estado,tipo=tipoCentroReporte?.tipo) {
   return tipo==='VALORIZACIONES' && estado==='PENDIENTE' ? 'Pendiente de revisión' : etiquetasEstadoReporte[estado] || estado;
 }
@@ -75,6 +93,10 @@ function alternarExportacionReporte(disponible) {
 
 async function cargarPaginaReporte(pagina) {
   const turno=++solicitudCentroReporte;
+  nodoReporte('ayuda-ia-reporte').hidden = true;
+  nodoReporte('explicacion-reporte').hidden = true;
+  nodoReporte('explicacion-reporte').textContent = '';
+  nodoReporte('explicar-reporte').disabled = false;
   const tipo=tipoCentroReporte.tipo.toLowerCase();
   const consulta=new URLSearchParams(filtrosAplicadosReporte);
   consulta.set('pagina',pagina);
@@ -88,6 +110,7 @@ async function cargarPaginaReporte(pagina) {
     if(turno!==solicitudCentroReporte)return;
     datosCentroReporte=reporte;
     dibujarCentroReporte(reporte,tipoCentroReporte.tipo);
+    nodoReporte('ayuda-ia-reporte').hidden = tipoCentroReporte.tipo !== 'PROYECTOS' || !reporte.total;
     estadoReporte.textContent=reporte.total ? '' : 'Sin datos disponibles para este filtro.';
     alternarExportacionReporte(true);
   } catch(error) {
